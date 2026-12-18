@@ -1,0 +1,4 @@
+Model,R2,RMSE,MAE,CV R2 (5-fold)
+Linear Regression,0.3652,184.0,149.31,0.3649
+Random Forest,0.3463,186.71,150.65,0.3385
+Gradient Boosting,0.3049,192.53,152.66,0.3021

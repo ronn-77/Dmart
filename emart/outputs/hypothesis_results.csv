@@ -1,0 +1,6 @@
+Test,Variable,Statistic,p-value,Conclusion
+One-Way ANOVA,Profit by State,0.8984,0.481021,FAIL TO REJECT H0
+Pearson Correlation,Discount vs Profit Margin,0.0059,0.635051,No significant correlation
+Spearman Correlation,Discount vs Profit Margin,0.006,0.626481,No significant correlation
+Welch T-Test,Sales (High vs Low Discount),0.0367,0.970716,No significant difference
+Chi-Square,Category vs Region,16.7518,0.540229,No significant association
