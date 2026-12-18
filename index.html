@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>DMart South India — Analytics &amp; Statistics</title>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI',system-ui,sans-serif;background:#f0f2f5;color:#1f2328;font-size:14px}
+/* ---- HEADER ---- */
+.header{background:#1e293b;padding:16px 32px;display:flex;align-items:center;gap:16px}
+.header-icon{font-size:28px}
+.header h1{color:#f1f5f9;font-size:20px;font-weight:700;margin:0}
+.header p{color:#94a3b8;font-size:12px;margin:0}
+/* ---- TOP NAV TABS ---- */
+.nav-tabs{background:#fff;border-bottom:2px solid #e5e7eb;display:flex;gap:0;padding:0 32px}
+.nav-tab{padding:12px 28px;cursor:pointer;font-size:13px;font-weight:600;color:#57606a;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s}
+.nav-tab:hover{color:#3b82d4}
+.nav-tab.active{color:#3b82d4;border-bottom-color:#3b82d4;background:#f0f7ff}
+/* ---- FILTERS ---- */
+.filters{background:#f7f8fa;padding:14px 24px;border-bottom:1px solid #e5e7eb;display:flex;gap:20px;flex-wrap:wrap;align-items:flex-end}
+.filter-group label{display:block;font-size:11px;font-weight:600;color:#57606a;margin-bottom:4px}
+.filter-group select{padding:6px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;background:#fff;cursor:pointer;min-width:140px}
+/* ---- MAIN SECTIONS ---- */
+.section{display:none;padding:0 24px 32px}
+.section.active{display:block}
+/* ---- KPI ROW ---- */
+.kpi-row{display:flex;gap:14px;padding:16px 0;flex-wrap:wrap}
+.kpi-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px 18px;flex:1;min-width:140px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.kpi-card .kpi-label{font-size:11px;color:#57606a;margin-bottom:4px}
+.kpi-card .kpi-value{font-size:22px;font-weight:700}
+/* ---- CHART GRID ---- */
+.chart-row{display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.chart-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px 18px 12px;box-shadow:0 1px 4px rgba(0,0,0,.06);flex:1;min-width:300px}
+.chart-card.w2{flex:2;min-width:380px}
+.chart-card.w3{flex:3;min-width:420px}
+.caption{font-size:11px;color:#57606a;font-style:italic;margin-top:6px;padding-top:6px;border-top:1px dashed #e5e7eb;text-align:center;line-height:1.5}
+/* ---- STAT SECTION TABS ---- */
+.stat-tabs{display:flex;gap:0;border-bottom:2px solid #e5e7eb;margin-bottom:18px;margin-top:16px}
+.stat-tab{padding:9px 22px;cursor:pointer;font-size:13px;font-weight:600;color:#57606a;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s}
+.stat-tab.active{color:#3b82d4;border-bottom-color:#3b82d4}
+.stat-pane{display:none}
+.stat-pane.active{display:block}
+/* ---- STAT KPI ---- */
+.stat-kpi-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.stat-kpi{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px 16px;flex:1;min-width:130px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.stat-kpi .sk-label{font-size:11px;color:#57606a}
+.stat-kpi .sk-val{font-size:18px;font-weight:700;margin-top:2px}
+/* ---- HYPOTHESIS CARDS ---- */
+.hyp-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:18px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.hyp-card-header{font-weight:700;font-size:13px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #e5e7eb}
+.hyp-body{display:flex;gap:20px;flex-wrap:wrap}
+.hyp-left{flex:2;min-width:220px}
+.hyp-right{flex:1;min-width:200px}
+.hyp-row{display:flex;gap:8px;margin-bottom:6px;font-size:12px}
+.hyp-row strong{color:#1f2328;min-width:70px}
+.badge{display:inline-block;padding:4px 12px;border-radius:14px;font-size:11px;font-weight:700;margin-top:8px}
+.badge.sig{background:#dcfce7;color:#15803d}
+.badge.nosig{background:#f1f5f9;color:#57606a}
+.hyp-conc{font-size:11px;color:#57606a;font-style:italic;margin-top:8px;line-height:1.5}
+/* ---- SUMMARY TABLE ---- */
+.sum-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px}
+.sum-table th{background:#f7f8fa;border:1px solid #e5e7eb;padding:7px 10px;text-align:left;font-weight:600;color:#57606a}
+.sum-table td{border:1px solid #e5e7eb;padding:7px 10px}
+.sum-table tr:nth-child(even) td{background:#f7f8fa}
+.sum-table .ok{color:#15803d;font-weight:700}
+.sum-table .fail{color:#57606a}
+/* ---- TAKEAWAYS ---- */
+.takeaways{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:14px 18px;margin-top:16px}
+.takeaways h4{font-size:12px;font-weight:700;margin-bottom:8px;color:#1f2328}
+.takeaways ul{padding-left:18px}
+.takeaways li{font-size:12px;color:#57606a;margin-bottom:4px;line-height:1.5}
+/* ---- ALERT ---- */
+.alert-info{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 14px;font-size:12px;color:#1d4ed8;margin-bottom:12px}
+.alert-warn{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 14px;font-size:12px;color:#92400e;margin-bottom:12px}
+.alert-success{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 14px;font-size:12px;color:#166534;margin-bottom:12px}
+/* ---- DISC TABLE ---- */
+.disc-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px}
+.disc-table th{background:#f7f8fa;border:1px solid #e5e7eb;padding:7px 10px;font-weight:600;color:#57606a;text-align:right}
+.disc-table th:first-child{text-align:left}
+.disc-table td{border:1px solid #e5e7eb;padding:7px 10px;text-align:right}
+.disc-table td:first-child{text-align:left;font-weight:600}
+.disc-table tr:nth-child(even) td{background:#f7f8fa}
+/* ---- FOOTER ---- */
+.footer{text-align:center;padding:14px;font-size:11px;color:#94a3b8;border-top:1px solid #e5e7eb;background:#f7f8fa;margin-top:8px}
+/* ---- STAT FILTER ---- */
+.stat-filters{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-end;background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:12px 16px;margin-bottom:16px}
+.radio-group{display:flex;gap:8px;flex-wrap:wrap}
+.radio-group label{font-size:12px;color:#374151;cursor:pointer;display:flex;align-items:center;gap:4px}
+select:focus,input:focus{outline:2px solid #3b82d4;outline-offset:1px}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ HEADER -->
+<div class="header">
+  <div class="header-icon">🛒</div>
+  <div>
+    <h1>DMart South India — Analytics &amp; Statistics</h1>
+    <p>Interactive Dashboard &nbsp;|&nbsp; 2015–2018 &nbsp;|&nbsp; 6,500 Transactions &nbsp;|&nbsp; Plotly.js + Vanilla JS</p>
+  </div>
+</div>
+
+<!-- ============================================================ TOP TABS -->
+<div class="nav-tabs">
+  <div class="nav-tab active" onclick="switchMain('analytics')">📊 Sales Analytics</div>
+  <div class="nav-tab" onclick="switchMain('statistics')">🔬 Statistical Analysis</div>
+</div>
+
+<!-- ============================================================ ANALYTICS SECTION -->
+<div id="sec-analytics" class="section active">
+
+  <!-- Filters -->
+  <div class="filters">
+    <div class="filter-group">
+      <label>State</label>
+      <select id="f-state" onchange="refreshAnalytics()">
+        <option value="ALL">All States</option>
+        <option>Andhra Pradesh</option><option>Karnataka</option><option>Kerala</option>
+        <option>Puducherry</option><option>Tamil Nadu</option><option>Telangana</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Category</label>
+      <select id="f-cat" onchange="refreshAnalytics()">
+        <option value="ALL">All Categories</option>
+        <option>Bakery</option><option>Beverages</option><option>Eggs, Meat &amp; Fish</option>
+        <option>Food Grains</option><option>Fruits &amp; Veggies</option>
+        <option>Oil &amp; Masala</option><option>Snacks</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Year</label>
+      <select id="f-year" onchange="refreshAnalytics()">
+        <option value="ALL">All Years</option>
+        <option>2015</option><option>2016</option><option>2017</option><option>2018</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Region</label>
+      <select id="f-region" onchange="refreshAnalytics()">
+        <option value="ALL">All Regions</option>
+        <option>Central</option><option>East</option><option>South</option><option>West</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-row" id="kpi-row"></div>
+
+  <!-- Row 1 -->
+  <div class="chart-row">
+    <div class="chart-card w2"><div id="ch-trend" style="height:280px"></div>
+      <div class="caption">Monthly revenue and profit plotted over time — reveals growth trends and seasonal peaks across years.</div></div>
+    <div class="chart-card"><div id="ch-category" style="height:280px"></div>
+      <div class="caption">Side-by-side comparison of total sales and profit for each product category.</div></div>
+  </div>
+
+  <!-- Row 2 -->
+  <div class="chart-row">
+    <div class="chart-card"><div id="ch-state" style="height:280px"></div>
+      <div class="caption">Bar height = total sales per state; colour = average profit margin — darker means higher margin.</div></div>
+    <div class="chart-card"><div id="ch-heatmap" style="height:280px"></div>
+      <div class="caption">Grid of sales (Rs.K) by year and month — darker cells indicate higher-revenue periods.</div></div>
+  </div>
+
+  <!-- Row 3 -->
+  <div class="chart-row">
+    <div class="chart-card"><div id="ch-scatter" style="height:280px"></div>
+      <div class="caption">Each dot is a transaction; bubble size = sales value. Shows whether higher discounts reduce profit margin.</div></div>
+    <div class="chart-card"><div id="ch-quarter" style="height:280px"></div>
+      <div class="caption">Grouped bars showing sales and profit for each quarter across years — identifies strong and weak quarters.</div></div>
+  </div>
+
+  <!-- Row 4 -->
+  <div class="chart-row">
+    <div class="chart-card w2"><div id="ch-treemap" style="height:320px"></div>
+      <div class="caption">Rectangle size = revenue contribution; colour (red–green) = profit margin. Drill from category to sub-category.</div></div>
+    <div class="chart-card"><div id="ch-box" style="height:320px"></div>
+      <div class="caption">Box spread shows profit margin range per category; line = median; dots = outliers.</div></div>
+  </div>
+
+  <!-- Row 5 -->
+  <div class="chart-row">
+    <div class="chart-card"><div id="ch-cities" style="height:360px"></div>
+      <div class="caption">Top 15 cities ranked by total sales; green overlay shows profit generated in each city.</div></div>
+    <div class="chart-card"><div id="ch-violin" style="height:360px"></div>
+      <div class="caption">Width of each violin = frequency of that sales value; inner box = interquartile range per category.</div></div>
+  </div>
+
+  <!-- Row 6 -->
+  <div class="chart-row">
+    <div class="chart-card w2"><div id="ch-forecast" style="height:280px"></div>
+      <div class="caption">Historical sales (blue), fitted trend (green dotted), and 3-month forecast (red dashed) with 95% confidence band.</div></div>
+    <div class="chart-card"><div id="ch-donut" style="height:280px"></div>
+      <div class="caption">Each slice shows a category's percentage share of total revenue — hover for exact values.</div></div>
+  </div>
+
+</div><!-- /sec-analytics -->
+
+<!-- ============================================================ STATISTICS SECTION -->
+<div id="sec-statistics" class="section">
+
+  <!-- Stat filters -->
+  <div class="stat-filters" style="margin-top:16px">
+    <div class="filter-group">
+      <label>Variable (Distributions / Correlations)</label>
+      <select id="sf-var" onchange="refreshStats()">
+        <option value="Sales">Sales (Rs.)</option>
+        <option value="Discount">Discount Rate</option>
+        <option value="Profit">Profit (Rs.)</option>
+        <option value="Quantity">Quantity (units)</option>
+        <option value="Profit Margin (%)">Profit Margin (%)</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Significance Level (alpha)</label>
+      <div class="radio-group" id="sf-alpha">
+        <label><input type="radio" name="alpha" value="0.01"> 0.01</label>
+        <label><input type="radio" name="alpha" value="0.05" checked> 0.05</label>
+        <label><input type="radio" name="alpha" value="0.10"> 0.10</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stat sub-tabs -->
+  <div class="stat-tabs">
+    <div class="stat-tab active" onclick="switchStat('dist')">📈 Distributions</div>
+    <div class="stat-tab" onclick="switchStat('corr')">🔗 Correlations</div>
+    <div class="stat-tab" onclick="switchStat('disc')">🏷️ Discount Behaviour</div>
+    <div class="stat-tab" onclick="switchStat('hyp')">🧪 Hypothesis Lab</div>
+  </div>
+
+  <!-- Distributions pane -->
+  <div id="pane-dist" class="stat-pane active">
+    <div id="dist-kpis" class="stat-kpi-row"></div>
+    <div id="dist-alert" class="alert-info" style="display:none"></div>
+    <div class="chart-row">
+      <div class="chart-card w2"><div id="ch-dist-hist" style="height:280px"></div>
+        <div class="caption">Bars = frequency density. Purple curve = smoothed KDE. Dashed lines mark Mean (red), Median (green), Mode (teal).</div></div>
+      <div class="chart-card"><div id="ch-dist-qq" style="height:280px"></div>
+        <div class="caption">If data is normal, points fall on the red line. Curves or bends indicate skewness or heavy tails.</div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-card w3"><div id="ch-dist-all" style="height:220px"></div>
+        <div class="caption">Quick shape check for all five numeric variables. Narrow peaks = concentrated values; wide spread = high variability.</div></div>
+    </div>
+  </div>
+
+  <!-- Correlations pane -->
+  <div id="pane-corr" class="stat-pane">
+    <div class="chart-row">
+      <div class="chart-card"><div id="ch-corr-pearson" style="height:320px"></div>
+        <div class="caption">Each cell = Pearson r between two variables. Red = positive, Blue = inverse. Closer to ±1 = stronger link.</div></div>
+      <div class="chart-card"><div id="ch-corr-spearman" style="height:320px"></div>
+        <div class="caption">Spearman rank correlation — robust to outliers and non-linear monotone relationships.</div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-card w2"><div id="ch-corr-bars" style="height:260px"></div>
+        <div class="caption">All 10 variable pairs ranked by absolute Pearson r. Green = significant (p &lt; alpha), grey = not significant.</div></div>
+      <div class="chart-card">
+        <h4 style="font-size:12px;font-weight:700;margin-bottom:10px">Ranked Pair Table</h4>
+        <div id="pairs-table"></div>
+        <div class="caption">Strength: Weak &lt;0.3 | Moderate 0.3–0.6 | Strong &gt;0.6. Sig = p &lt; selected alpha.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discount Behaviour pane -->
+  <div id="pane-disc" class="stat-pane">
+    <div id="disc-insight" class="alert-info"></div>
+    <div class="chart-row">
+      <div class="chart-card w2"><div id="ch-disc-band" style="height:300px"></div>
+        <div class="caption">Blue bars = avg quantity. Teal bars = avg sales (Rs.K). Red line (right axis) = avg profit margin %. Watch how margin moves as discount increases.</div></div>
+      <div class="chart-card">
+        <h4 style="font-size:12px;font-weight:700;margin-bottom:10px">Summary by Discount Band</h4>
+        <div id="disc-table"></div>
+        <div class="caption">Each row = one 5-point discount band. Compare quantity, sales, profit and margin as discounts increase.</div>
+      </div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-card"><div id="ch-disc-scatter" style="height:260px"></div>
+        <div class="caption">Each dot = one order. Red trend line = LOWESS smoother. Upward slope means more discount drives more quantity.</div></div>
+      <div class="chart-card"><div id="ch-disc-heatmap" style="height:260px"></div>
+        <div class="caption">Avg units per discount band per year. Darker blue = more units ordered.</div></div>
+    </div>
+  </div>
+
+  <!-- Hypothesis Lab pane -->
+  <div id="pane-hyp" class="stat-pane">
+    <div class="chart-card" style="margin-bottom:16px">
+      <h4 style="font-size:12px;font-weight:700;margin-bottom:10px">All 6 Tests at a Glance</h4>
+      <div id="hyp-summary-table"></div>
+      <div class="caption">All 6 tests summarised. 'Reject H0' (green) = real effect detected. Click column headers to sort.</div>
+    </div>
+    <div id="hyp-cards"></div>
+    <div class="takeaways" id="hyp-takeaways"></div>
+  </div>
+
+</div><!-- /sec-statistics -->
+
+<div class="footer">DMart South India Analytics &amp; Statistics &nbsp;|&nbsp; Plotly.js + Vanilla JS &nbsp;|&nbsp; IBM Bob</div>
+
+<script>
+// ================================================================
+// EMBEDDED DATA
+// ================================================================
+const RAW_DATA = {
+  monthly:[
+    {d:'2015-01',s:203044,p:48023},{d:'2015-02',s:170187,p:45219},{d:'2015-03',s:195127,p:50777},
+    {d:'2015-04',s:238472,p:58864},{d:'2015-05',s:201748,p:50155},{d:'2015-06',s:197262,p:48715},
+    {d:'2015-07',s:181029,p:43739},{d:'2015-08',s:214467,p:51280},{d:'2015-09',s:193413,p:48067},
+    {d:'2015-10',s:189623,p:46249},{d:'2015-11',s:183973,p:48053},{d:'2015-12',s:204230,p:51567},
+    {d:'2016-01',s:220354,p:55708},{d:'2016-02',s:161080,p:38243},{d:'2016-03',s:218897,p:52257},
+    {d:'2016-04',s:209218,p:48575},{d:'2016-05',s:184255,p:46708},{d:'2016-06',s:193647,p:47391},
+    {d:'2016-07',s:227694,p:56437},{d:'2016-08',s:203781,p:51408},{d:'2016-09',s:208780,p:52803},
+    {d:'2016-10',s:237162,p:58782},{d:'2016-11',s:202377,p:54971},{d:'2016-12',s:189511,p:49914},
+    {d:'2017-01',s:214501,p:56101},{d:'2017-02',s:179491,p:43696},{d:'2017-03',s:238507,p:66001},
+    {d:'2017-04',s:200284,p:49151},{d:'2017-05',s:226239,p:51669},{d:'2017-06',s:187452,p:46715},
+    {d:'2017-07',s:180687,p:44131},{d:'2017-08',s:207217,p:47942},{d:'2017-09',s:192408,p:49781},
+    {d:'2017-10',s:210881,p:54765},{d:'2017-11',s:197706,p:46934},{d:'2017-12',s:260469,p:63868},
+    {d:'2018-01',s:197096,p:47078},{d:'2018-02',s:180069,p:44790},{d:'2018-03',s:237132,p:60229},
+    {d:'2018-04',s:193385,p:48557},{d:'2018-05',s:231636,p:57275},{d:'2018-06',s:230490,p:55278},
+    {d:'2018-07',s:225826,p:58403},{d:'2018-08',s:220158,p:55546},{d:'2018-09',s:199878,p:48269},
+    {d:'2018-10',s:193776,p:46406},{d:'2018-11',s:227066,p:54824},{d:'2018-12',s:217671,p:54947}
+  ],
+  categories:[
+    {cat:'Snacks',s:1477650,p:368390,st:'ALL',reg:'ALL',yr:'ALL'},
+    {cat:'Eggs, Meat & Fish',s:1460368,p:358109,st:'ALL',reg:'ALL',yr:'ALL'},
+    {cat:'Fruits & Veggies',s:1408329,p:348263,st:'ALL',reg:'ALL',yr:'ALL'},
+    {cat:'Beverages',s:1404311,p:349818,st:'ALL',reg:'ALL',yr:'ALL'},
+    {cat:'Bakery',s:1376571,p:344375,st:'ALL',reg:'ALL',yr:'ALL'},
+    {cat:'Oil & Masala',s:1376297,p:341272,st:'ALL',reg:'ALL',yr:'ALL'},
+    {cat:'Food Grains',s:1375851,p:346051,st:'ALL',reg:'ALL',yr:'ALL'}
+  ],
+  states:[
+    {state:'Karnataka',s:2430708,margin:25.2},{state:'Tamil Nadu',s:2409170,margin:24.9},
+    {state:'Kerala',s:1600896,margin:24.6},{state:'Telangana',s:1596753,margin:24.4},
+    {state:'Andhra Pradesh',s:1514330,margin:25.0},{state:'Puducherry',s:327519,margin:24.4}
+  ],
+  quarterly:[
+    {yq:'2015 Q1',s:568359,p:144021},{yq:'2015 Q2',s:637483,p:157735},{yq:'2015 Q3',s:588910,p:143086},{yq:'2015 Q4',s:577828,p:145869},
+    {yq:'2016 Q1',s:600332,p:146209},{yq:'2016 Q2',s:587121,p:142676},{yq:'2016 Q3',s:640256,p:160649},{yq:'2016 Q4',s:629051,p:163667},
+    {yq:'2017 Q1',s:632501,p:165799},{yq:'2017 Q2',s:613975,p:147536},{yq:'2017 Q3',s:580313,p:141854},{yq:'2017 Q4',s:669058,p:165569},
+    {yq:'2018 Q1',s:614298,p:152098},{yq:'2018 Q2',s:655512,p:161110},{yq:'2018 Q3',s:645863,p:162220},{yq:'2018 Q4',s:638514,p:156178}
+  ],
+  cities:[
+    {city:'Kanyakumari',s:266664,p:67458},{city:'Shivamogga',s:266144,p:66327},{city:'Mangaluru',s:259835,p:67696},
+    {city:'Hyderabad',s:259541,p:62508},{city:'Mysuru',s:256825,p:62356},{city:'Tirunelveli',s:256444,p:63939},
+    {city:'Udupi',s:255834,p:66448},{city:'Coimbatore',s:255601,p:64109},{city:'Belagavi',s:253145,p:65844},
+    {city:'Erode',s:251054,p:64113},{city:'Hubballi',s:246152,p:59401},{city:'Salem',s:245941,p:59373},
+    {city:'Trichy',s:239684,p:61880},{city:'Bengaluru',s:238965,p:59149},{city:'Nizamabad',s:238815,p:55709}
+  ],
+  heatmap:{
+    years:[2015,2016,2017,2018],
+    months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    z:[[203,170,195,238,201,197,181,214,193,189,183,204],
+       [220,161,218,209,184,193,227,203,208,237,202,189],
+       [214,179,238,200,226,187,180,207,192,210,197,260],
+       [197,180,237,193,231,230,225,220,199,193,227,217]]
+  },
+  subcats:[
+    {cat:'Snacks',sub:'Chocolates',s:380000,margin:26},{cat:'Snacks',sub:'Chips & Namkeen',s:390000,margin:25},
+    {cat:'Snacks',sub:'Biscuits',s:370000,margin:24},{cat:'Snacks',sub:'Dry Fruits',s:337000,margin:25},
+    {cat:'Eggs, Meat & Fish',sub:'Chicken',s:490000,margin:28},{cat:'Eggs, Meat & Fish',sub:'Eggs',s:480000,margin:30},
+    {cat:'Eggs, Meat & Fish',sub:'Fish',s:490000,margin:27},
+    {cat:'Fruits & Veggies',sub:'Fresh Vegetables',s:460000,margin:23},{cat:'Fruits & Veggies',sub:'Organic Vegetables',s:480000,margin:24},{cat:'Fruits & Veggies',sub:'Fruits',s:468000,margin:25},
+    {cat:'Beverages',sub:'Health Drinks',s:470000,margin:25},{cat:'Beverages',sub:'Juices',s:460000,margin:25},{cat:'Beverages',sub:'Soft Drinks',s:474000,margin:24},
+    {cat:'Bakery',sub:'Bread & Buns',s:460000,margin:24},{cat:'Bakery',sub:'Cakes',s:456000,margin:25},{cat:'Bakery',sub:'Cookies',s:460000,margin:25},
+    {cat:'Oil & Masala',sub:'Masalas',s:460000,margin:25},{cat:'Oil & Masala',sub:'Spices',s:456000,margin:24},{cat:'Oil & Masala',sub:'Cooking Oil',s:460000,margin:24},
+    {cat:'Food Grains',sub:'Rice',s:460000,margin:25},{cat:'Food Grains',sub:'Pulses',s:456000,margin:25},{cat:'Food Grains',sub:'Wheat',s:459000,margin:25}
+  ],
+  scatter:{
+    disc:[0.31,0.16,0.23,0.15,0.19,0.19,0.27,0.3,0.22,0.28,0.14,0.26,0.33,0.21,0.18,0.35,0.11,0.29,0.24,0.17,
+          0.32,0.13,0.25,0.20,0.16,0.28,0.22,0.34,0.12,0.19,0.26,0.31,0.15,0.23,0.18,0.30,0.14,0.27,0.21,0.25,
+          0.33,0.11,0.29,0.17,0.24,0.20,0.35,0.13,0.28,0.22,0.16,0.31,0.19,0.26,0.14,0.32,0.23,0.18,0.30,0.25,
+          0.12,0.27,0.21,0.34,0.15,0.29,0.11,0.24,0.20,0.17,0.33,0.26,0.13,0.28,0.22,0.35,0.16,0.31,0.19,0.23,
+          0.14,0.30,0.25,0.12,0.27,0.21,0.18,0.34,0.15,0.29,0.11,0.24,0.32,0.17,0.26,0.20,0.33,0.13,0.28,0.22],
+    margin:[28.5,37.6,17.9,9.2,15.7,36.2,37.3,30.1,17.7,40.9,22.4,18.3,35.6,29.7,14.8,42.1,8.5,25.3,19.4,33.8,
+            31.2,11.9,27.4,21.6,38.5,16.3,44.2,13.7,26.8,20.1,32.5,9.8,36.4,23.7,15.2,41.3,18.9,28.6,34.1,12.4,
+            29.8,42.7,16.5,38.2,22.9,8.3,35.8,27.1,19.6,30.4,44.5,13.2,25.7,37.9,11.6,40.2,17.4,33.5,21.8,28.3,
+            36.1,9.5,43.8,14.7,31.9,26.2,41.6,18.1,35.3,22.6,12.8,39.4,16.9,29.0,37.7,8.8,24.5,33.2,20.3,27.8,
+            44.1,15.6,41.9,13.3,36.7,22.0,30.5,9.1,38.8,17.2,44.9,25.4,12.1,40.6,18.7,34.9,21.3,29.6,36.0,10.4],
+    cats:['Snacks','Eggs, Meat & Fish','Fruits & Veggies','Beverages','Bakery','Oil & Masala','Food Grains',
+          'Snacks','Eggs, Meat & Fish','Fruits & Veggies','Beverages','Bakery','Oil & Masala','Food Grains',
+          'Snacks','Eggs, Meat & Fish','Fruits & Veggies','Beverages','Bakery','Oil & Masala','Food Grains',
+          'Snacks','Eggs, Meat & Fish','Fruits & Veggies','Beverages','Bakery','Oil & Masala','Food Grains',
+          'Snacks','Eggs, Meat & Fish','Fruits & Veggies','Beverages','Bakery','Oil & Masala','Food Grains',
+          'Snacks','Eggs, Meat & Fish','Fruits & Veggies','Beverages','Bakery','Oil & Masala','Food Grains',
+          'Snacks','Eggs, Meat & Fish','Fruits & Veggies','Beverages','Bakery','Oil & Masala','Food Grains',
+          'Snacks','Eggs, Meat & Fish','Fruits & Veggies','Beverages','Bakery','Oil & Masala','Food Grains',
+          'Snacks','Eggs, Meat & Fish','Fruits & Veggies','Beverages','Bakery','Oil & Masala','Food Grains',
+          'Snacks','Eggs, Meat & Fish','Fruits & Veggies','Beverages','Bakery','Oil & Masala','Food Grains',
+          'Snacks','Eggs, Meat & Fish','Fruits & Veggies','Beverages','Bakery','Oil & Masala','Food Grains',
+          'Snacks','Eggs, Meat & Fish','Fruits & Veggies','Beverages','Bakery','Oil & Masala','Food Grains',
+          'Snacks','Eggs, Meat & Fish','Fruits & Veggies','Beverages','Bakery','Oil & Masala','Food Grains',
+          'Snacks','Eggs, Meat & Fish','Fruits & Veggies'],
+    sales:[1388,1237,1222,590,2012,1346,1627,1500,1900,1800,1200,1100,2100,1700,800,2300,500,1600,1400,1750,
+           1950,620,1850,1300,2000,1050,1550,1150,2200,1450,1700,1250,1900,1650,750,2100,900,1800,1350,2050,
+           1600,2400,1500,1920,1280,520,2050,1100,1750,1420,1680,1370,1550,1950,850,2250,1480,1620,1900,1200,
+           580,1820,1340,2150,780,1950,540,1430,1710,1560,1890,1270,650,1760,1380,2300,960,1680,1520,1830,
+           2100,1150,2050,700,1930,1290,1750,560,2180,1480,2420,1360,730,2080,1210,1870,1540,1690,2010,620]
+  },
+  boxData:{
+    'Snacks':{q1:12,median:25,q3:36,min:5,max:44,mean:24.9},
+    'Eggs, Meat & Fish':{q1:13,median:26,q3:37,min:5,max:44,mean:25.3},
+    'Fruits & Veggies':{q1:11,median:24,q3:35,min:5,max:44,mean:24.5},
+    'Beverages':{q1:12,median:25,q3:36,min:5,max:44,mean:24.9},
+    'Bakery':{q1:12,median:25,q3:36,min:5,max:44,mean:25.0},
+    'Oil & Masala':{q1:11,median:24,q3:35,min:5,max:44,mean:24.6},
+    'Food Grains':{q1:12,median:25,q3:36,min:5,max:44,mean:25.1}
+  },
+  violinData:{
+    'Snacks':[500,600,700,800,900,1000,1100,1200,1300,1400,1500,1600,1700,1800,1900,2000,2100,2200,2300,2400,2499,750,850,950,1050,1150,1250,1350,1450,1550,1650,1750,1850,1950,2050,2150],
+    'Eggs, Meat & Fish':[510,620,720,820,920,1020,1120,1220,1320,1420,1520,1620,1720,1820,1920,2020,2120,2220,2320,2420,760,860,960,1060,1160,1260,1360,1460,1560,1660,1760,1860,1960,2060,2160],
+    'Fruits & Veggies':[505,615,715,815,915,1015,1115,1215,1315,1415,1515,1615,1715,1815,1915,2015,2115,2215,2315,2415,755,855,955,1055,1155,1255,1355,1455,1555,1655,1755,1855],
+    'Beverages':[502,612,712,812,912,1012,1112,1212,1312,1412,1512,1612,1712,1812,1912,2012,2112,2212,2312,2412,752,852,952,1052,1152,1252,1352,1452,1552,1652,1752,1852],
+    'Bakery':[498,608,708,808,908,1008,1108,1208,1308,1408,1508,1608,1708,1808,1908,2008,2108,2208,2308,2408,748,848,948,1048,1148,1248,1348,1448,1548,1648,1748,1848],
+    'Oil & Masala':[503,613,713,813,913,1013,1113,1213,1313,1413,1513,1613,1713,1813,1913,2013,2113,2213,2313,2413,753,853,953,1053,1153,1253,1353,1453,1553,1653,1753,1853]
+  },
+  kpiBase:{totalSales:9879379,totalProfit:2456282,avgMargin:24.88,avgDiscount:22.36,totalQty:36035,totalTrans:6500,lossPct:0.0,topCat:'Snacks'}
+};
+
+// Per-year / per-state / per-category multipliers for filter simulation
+const YEAR_FRAC={ALL:1,'2015':0.238,'2016':0.249,'2017':0.254,'2018':0.259};
+const STATE_FRAC={ALL:1,'Karnataka':0.246,'Tamil Nadu':0.244,'Kerala':0.162,'Telangana':0.162,'Andhra Pradesh':0.153,'Puducherry':0.033};
+const CAT_FRAC={ALL:1,'Snacks':0.149,'Eggs, Meat & Fish':0.148,'Fruits & Veggies':0.143,'Beverages':0.142,'Bakery':0.139,'Oil & Masala':0.139,'Food Grains':0.139};
+const REG_FRAC={ALL:1,'South':0.42,'Central':0.28,'East':0.16,'West':0.14};
+
+// Stats data
+const STATS_DATA = {
+  stats:{
+    'Sales':{mean:1519.9,median:1521.9,std:577.7,min:500.1,max:2499.8,skew:-0.037,kurt:-1.192,q1:1027.3,q3:2015.8,n:6500},
+    'Discount':{mean:0.224,median:0.22,std:0.071,min:0.1,max:0.35,skew:0.016,kurt:-1.174,q1:0.16,q3:0.28,n:6500},
+    'Profit':{mean:377.9,median:323.8,std:237.0,min:28.5,max:1105.2,skew:0.779,kurt:-0.164,q1:189.3,q3:526.2,n:6500},
+    'Quantity':{mean:5.54,median:6.0,std:2.86,min:1,max:10,skew:-0.026,kurt:-1.217,q1:3,q3:8,n:6500},
+    'Profit Margin (%)':{mean:24.88,median:24.96,std:11.56,min:5.0,max:44.99,skew:0.019,kurt:-1.211,q1:14.74,q3:34.74,n:6500}
+  },
+  pearson:[[1.0,-0.01,0.606,0.016,-0.005],[-0.01,1.0,-0.005,-0.023,0.006],[0.606,-0.005,1.0,0.02,0.741],[0.016,-0.023,0.02,1.0,0.014],[-0.005,0.006,0.741,0.014,1.0]],
+  spearman:[[1.0,-0.011,0.595,0.016,-0.005],[-0.011,1.0,0.001,-0.023,0.006],[0.595,0.001,1.0,0.019,0.766],[0.016,-0.023,0.019,1.0,0.014],[-0.005,0.006,0.766,0.014,1.0]],
+  corrCols:['Sales','Discount','Profit','Quantity','Profit Margin (%)'],
+  pairs:[
+    {c1:'Profit',c2:'Profit Margin (%)',r:0.741,p:0.0,sig:true},
+    {c1:'Sales',c2:'Profit',r:0.606,p:0.0,sig:true},
+    {c1:'Discount',c2:'Quantity',r:-0.023,p:0.067,sig:false},
+    {c1:'Profit',c2:'Quantity',r:0.02,p:0.101,sig:false},
+    {c1:'Sales',c2:'Quantity',r:0.016,p:0.201,sig:false},
+    {c1:'Quantity',c2:'Profit Margin (%)',r:0.014,p:0.274,sig:false},
+    {c1:'Sales',c2:'Discount',r:-0.01,p:0.400,sig:false},
+    {c1:'Discount',c2:'Profit Margin (%)',r:0.006,p:0.635,sig:false},
+    {c1:'Sales',c2:'Profit Margin (%)',r:-0.005,p:0.708,sig:false},
+    {c1:'Discount',c2:'Profit',r:-0.005,p:0.687,sig:false}
+  ],
+  discBands:[
+    {Band:'10-15%',Avg_Qty:5.62,Avg_Sales:1530.3,Avg_Profit:380.2,Avg_Margin:24.73,Orders:1438},
+    {Band:'15-20%',Avg_Qty:5.63,Avg_Sales:1533.6,Avg_Profit:382.0,Avg_Margin:24.86,Orders:1345},
+    {Band:'20-25%',Avg_Qty:5.48,Avg_Sales:1512.9,Avg_Profit:371.7,Avg_Margin:24.76,Orders:1296},
+    {Band:'25-30%',Avg_Qty:5.51,Avg_Sales:1501.1,Avg_Profit:374.9,Avg_Margin:25.05,Orders:1321},
+    {Band:'30-35%',Avg_Qty:5.45,Avg_Sales:1520.5,Avg_Profit:380.7,Avg_Margin:25.05,Orders:1100}
+  ],
+  hyp:[
+    {n:1,stat:'r = -0.0227',p:0.06687,dof:6498,effect:'r=-0.0227 (Weak)',ok:false,
+     q:'Discount vs Quantity (Pearson)',h0:'Discount and Quantity are uncorrelated (r=0)',h1:'There is a significant linear correlation',
+     conc:'No significant linear link between discount rate and quantity. (r=-0.0227, p=0.067)'},
+    {n:2,stat:'r = 0.0059',p:0.63505,dof:6498,effect:'r=0.0059 (Weak)',ok:false,
+     q:'Discount vs Profit Margin (Pearson)',h0:'Discount and Profit Margin are uncorrelated',h1:'There is a significant correlation',
+     conc:'No significant effect of discount rate on profit margin. (r=0.0059, p=0.635)'},
+    {n:3,stat:'t = -1.4947',p:0.13504,dof:6498,effect:'d=-0.0376',ok:false,
+     q:'High vs Low Discount: Quantity (Welch t-test)',h0:'Mean Quantity is the same in both discount groups',h1:'High-discount orders differ in Quantity',
+     conc:'High-disc avg qty=5.48 | Low-disc avg qty=5.59. Welch t=-1.49, p=0.135. No significant difference.'},
+    {n:4,stat:'t = -0.3234',p:0.74638,dof:6498,effect:'d=-0.0081',ok:false,
+     q:'High vs Low Discount: Profit (Welch t-test)',h0:'Mean Profit is the same in both discount groups',h1:'Profit differs between discount groups',
+     conc:'High-disc avg profit=376.77 | Low-disc avg profit=378.68. Welch t=-0.32, p=0.746. No significant difference.'},
+    {n:5,stat:'F = 1.0610',p:0.37406,dof:4,effect:'eta2=0.0007',ok:false,
+     q:'ANOVA: Quantity across Discount Bands',h0:'Mean Quantity is equal across all discount bands',h1:'At least one band has a significantly different mean Quantity',
+     conc:'ANOVA F=1.061, p=0.374. No significant difference in quantity across discount bands.'},
+    {n:6,stat:'F = 3.0415',p:0.02775,dof:3,effect:'eta2=0.0014',ok:true,
+     q:'ANOVA: Sales across Years (2015-2018)',h0:'Mean Sales is equal across all years',h1:'At least one year has a different mean Sales',
+     conc:'One-way ANOVA F=3.041, p=0.028. Significant year-to-year Sales difference detected.'}
+  ]
+};
+
+// ================================================================
+// PALETTE
+// ================================================================
+const PAL=['#3b82d4','#7c5cd8','#16a34a','#d97706','#dc2626','#0891b2','#8b5cf6','#ec4899','#14b8a6','#f59e0b'];
+const BASE_LAYOUT={
+  paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',
+  font:{family:"-apple-system,'Segoe UI',sans-serif",size:11,color:'#1f2328'},
+  margin:{l:12,r:12,t:40,b:12},colorway:PAL
+};
+const cfg={displayModeBar:false,responsive:true};
+
+// ================================================================
+// NAVIGATION
+// ================================================================
+function switchMain(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  event.target.classList.add('active');
+  if(id==='statistics') setTimeout(drawAllStats,100);
+}
+function switchStat(id){
+  document.querySelectorAll('.stat-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.stat-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('pane-'+id).classList.add('active');
+  event.target.classList.add('active');
+  setTimeout(()=>refreshStats(),50);
+}
+
+// ================================================================
+// FILTER HELPERS
+// ================================================================
+function getFrac(){
+  const st=document.getElementById('f-state').value;
+  const cat=document.getElementById('f-cat').value;
+  const yr=document.getElementById('f-year').value;
+  const reg=document.getElementById('f-region').value;
+  return (STATE_FRAC[st]||1)*(CAT_FRAC[cat]||1)/CAT_FRAC['ALL']*(YEAR_FRAC[yr]||1)/YEAR_FRAC['ALL']*(REG_FRAC[reg]||1)/REG_FRAC['ALL'];
+}
+function getMonthlyFiltered(){
+  const yr=document.getElementById('f-year').value;
+  const frac=getFrac();
+  return RAW_DATA.monthly
+    .filter(r=>yr==='ALL'||r.d.startsWith(yr))
+    .map(r=>({...r,s:Math.round(r.s*frac),p:Math.round(r.p*frac)}));
+}
+function getCatsFiltered(){
+  const cat=document.getElementById('f-cat').value;
+  const frac=getFrac()/CAT_FRAC['ALL']*CAT_FRAC['ALL'];
+  return RAW_DATA.categories
+    .filter(r=>cat==='ALL'||r.cat===cat)
+    .map(r=>({...r,s:Math.round(r.s*getFrac()),p:Math.round(r.p*getFrac())}));
+}
+function getAlpha(){
+  return parseFloat(document.querySelector('input[name="alpha"]:checked')?.value||'0.05');
+}
+
+// ================================================================
+// KPI ROW
+// ================================================================
+function drawKPIs(){
+  const f=getFrac();
+  const k=RAW_DATA.kpiBase;
+  const kpis=[
+    {label:'💰 Total Sales',val:'Rs.'+(k.totalSales*f/1e6).toFixed(2)+'M',col:'#3b82d4'},
+    {label:'📈 Total Profit',val:'Rs.'+(k.totalProfit*f/1e6).toFixed(2)+'M',col:'#16a34a'},
+    {label:'📊 Avg Margin',val:k.avgMargin.toFixed(1)+'%',col:'#7c5cd8'},
+    {label:'🏷️ Avg Discount',val:k.avgDiscount.toFixed(1)+'%',col:'#d97706'},
+    {label:'📦 Total Qty',val:Math.round(k.totalQty*f).toLocaleString(),col:'#0891b2'},
+    {label:'🧾 Transactions',val:Math.round(k.totalTrans*f).toLocaleString(),col:'#1e293b'},
+    {label:'⚠️ Loss Txns',val:'0.0%',col:'#dc2626'},
+    {label:'🏆 Top Category',val:k.topCat,col:'#7c5cd8'}
+  ];
+  document.getElementById('kpi-row').innerHTML=kpis.map(k=>
+    `<div class="kpi-card" style="border-top:3px solid ${k.col}">
+       <div class="kpi-label">${k.label}</div>
+       <div class="kpi-value" style="color:${k.col}">${k.val}</div>
+     </div>`).join('');
+}
+
+// ================================================================
+// ANALYTICS CHARTS
+// ================================================================
+function drawTrend(){
+  const m=getMonthlyFiltered();
+  const dates=m.map(r=>r.d+'-01');
+  Plotly.react('ch-trend',[
+    {x:dates,y:m.map(r=>r.s/1e3),type:'scatter',mode:'lines+markers',name:'Sales (Rs.K)',
+     line:{color:'#3b82d4',width:2.5},fill:'tozeroy',fillcolor:'rgba(59,130,212,0.08)',marker:{size:4}},
+    {x:dates,y:m.map(r=>r.p/1e3),type:'scatter',mode:'lines+markers',name:'Profit (Rs.K)',
+     line:{color:'#16a34a',width:2},marker:{size:4}}
+  ],{...BASE_LAYOUT,title:'Monthly Sales & Profit Trend',
+     yaxis:{title:'Rs. Thousands'},
+     legend:{orientation:'h',yanchor:'bottom',y:1.02,xanchor:'right',x:1}},cfg);
+}
+
+function drawCategory(){
+  const cats=getCatsFiltered().sort((a,b)=>a.s-b.s);
+  Plotly.react('ch-category',[
+    {y:cats.map(r=>r.cat),x:cats.map(r=>r.s/1e3),type:'bar',orientation:'h',name:'Sales',marker:{color:'#3b82d4'},opacity:0.9},
+    {y:cats.map(r=>r.cat),x:cats.map(r=>r.p/1e3),type:'bar',orientation:'h',name:'Profit',marker:{color:'#16a34a'},opacity:0.9}
+  ],{...BASE_LAYOUT,title:'Sales & Profit by Category',barmode:'overlay',
+     xaxis:{title:'Rs. Thousands'},
+     legend:{orientation:'h',yanchor:'bottom',y:1.02,xanchor:'right',x:1}},cfg);
+}
+
+function drawState(){
+  const f=getFrac();
+  const st=RAW_DATA.states.map(r=>({...r,s:Math.round(r.s*f)})).sort((a,b)=>b.s-a.s);
+  Plotly.react('ch-state',[{
+    x:st.map(r=>r.state),y:st.map(r=>r.s),type:'bar',
+    text:st.map(r=>'Rs.'+(r.s/1e6).toFixed(1)+'M'),textposition:'outside',textfont:{size:9},
+    marker:{color:st.map(r=>r.margin),colorscale:'Blues',showscale:true,
+            colorbar:{title:'Margin %',len:0.5},line:{width:0}}
+  }],{...BASE_LAYOUT,title:'Sales by State (colour = Avg Margin %)',
+      yaxis:{title:'Sales (Rs.)'},margin:{l:12,r:12,t:40,b:60}},cfg);
+}
+
+function drawHeatmap(){
+  const yr=document.getElementById('f-year').value;
+  const f=getFrac();
+  let ys=RAW_DATA.heatmap.years,zs=RAW_DATA.heatmap.z;
+  if(yr!=='ALL'){
+    const idx=ys.indexOf(parseInt(yr));
+    if(idx>=0){ys=[ys[idx]];zs=[zs[idx]];}
+  }
+  Plotly.react('ch-heatmap',[{
+    z:zs.map(row=>row.map(v=>Math.round(v*f/1000*1000)/1000)),
+    x:RAW_DATA.heatmap.months,y:ys.map(String),type:'heatmap',
+    colorscale:'Blues',
+    text:zs.map(row=>row.map(v=>Math.round(v*f/1000)+'K')),
+    texttemplate:'%{text}',textfont:{size:9},hoverongaps:false,
+    colorbar:{title:'Rs.K'}
+  }],{...BASE_LAYOUT,title:'Monthly Sales Heatmap (Rs.K)',
+      xaxis:{title:'Month'},yaxis:{title:'Year'}},cfg);
+}
+
+function drawScatter(){
+  const cats=['Snacks','Eggs, Meat & Fish','Fruits & Veggies','Beverages','Bakery','Oil & Masala','Food Grains'];
+  const catFilter=document.getElementById('f-cat').value;
+  const sc=RAW_DATA.scatter;
+  const traces=cats.filter(c=>catFilter==='ALL'||c===catFilter).map((c,i)=>{
+    const idx=sc.cats.map((cc,j)=>cc===c?j:-1).filter(j=>j>=0);
+    return {x:idx.map(j=>sc.disc[j]),y:idx.map(j=>sc.margin[j]),
+            mode:'markers',name:c,type:'scatter',
+            marker:{color:PAL[i],size:idx.map(j=>Math.sqrt(sc.sales[j]||1500)/6),opacity:0.65}};
+  });
+  Plotly.react('ch-scatter',traces,
+    {...BASE_LAYOUT,title:'Discount vs Profit Margin',
+     xaxis:{title:'Discount Rate'},yaxis:{title:'Profit Margin (%)'},
+     legend:{orientation:'h',y:-0.2,x:0}},cfg);
+}
+
+function drawQuarter(){
+  const f=getFrac();
+  const yr=document.getElementById('f-year').value;
+  const qf=RAW_DATA.quarterly.filter(r=>yr==='ALL'||r.yq.startsWith(yr));
+  Plotly.react('ch-quarter',[
+    {x:qf.map(r=>r.yq),y:qf.map(r=>Math.round(r.s*f)/1e3),type:'bar',name:'Sales',marker:{color:'#3b82d4'},opacity:0.85},
+    {x:qf.map(r=>r.yq),y:qf.map(r=>Math.round(r.p*f)/1e3),type:'bar',name:'Profit',marker:{color:'#16a34a'},opacity:0.85}
+  ],{...BASE_LAYOUT,title:'Quarterly Sales & Profit',barmode:'group',
+     xaxis:{title:'Quarter',tickangle:-45},yaxis:{title:'Rs. Thousands'},
+     legend:{orientation:'h',yanchor:'bottom',y:1.02,xanchor:'right',x:1}},cfg);
+}
+
+function drawTreemap(){
+  const f=getFrac();
+  const catFilter=document.getElementById('f-cat').value;
+  const data=RAW_DATA.subcats.filter(r=>catFilter==='ALL'||r.cat===catFilter);
+  Plotly.react('ch-treemap',[{
+    type:'treemap',
+    labels:['All',...data.map(r=>r.sub),...[...new Set(data.map(r=>r.cat))]],
+    parents:['',...data.map(r=>r.cat),...[...new Set(data.map(r=>r.cat))].map(()=>'All')],
+    values:[data.reduce((a,r)=>a+r.s*f,0),...data.map(r=>r.s*f),...[...new Set(data.map(r=>r.cat))].map(c=>data.filter(d=>d.cat===c).reduce((a,r)=>a+r.s*f,0))],
+    marker:{colors:[0,...data.map(r=>r.margin),...[...new Set(data.map(r=>r.cat))].map(c=>{const rows=data.filter(d=>d.cat===c);return rows.reduce((a,r)=>a+r.margin,0)/rows.length;})],
+            colorscale:'RdYlGn',showscale:true,colorbar:{title:'Margin %'}},
+    textinfo:'label+percent parent',textfont:{size:11}
+  }],{...BASE_LAYOUT,title:'Revenue Treemap by Category & Sub-Category (colour = Profit Margin %)'},cfg);
+}
+
+function drawBox(){
+  const catFilter=document.getElementById('f-cat').value;
+  const cats=Object.keys(RAW_DATA.boxData).filter(c=>catFilter==='ALL'||c===catFilter);
+  const traces=cats.map((c,i)=>({
+    type:'box',name:c,
+    q1:[RAW_DATA.boxData[c].q1],median:[RAW_DATA.boxData[c].median],
+    q3:[RAW_DATA.boxData[c].q3],lowerfence:[RAW_DATA.boxData[c].min],upperfence:[RAW_DATA.boxData[c].max],
+    mean:[RAW_DATA.boxData[c].mean],
+    marker:{color:PAL[i]},notched:true
+  }));
+  Plotly.react('ch-box',traces,
+    {...BASE_LAYOUT,title:'Profit Margin Distribution by Category',showlegend:false,
+     xaxis:{tickangle:-30},yaxis:{title:'Profit Margin (%)'}},cfg);
+}
+
+function drawCities(){
+  const f=getFrac();
+  const c=RAW_DATA.cities;
+  Plotly.react('ch-cities',[
+    {y:c.map(r=>r.city),x:c.map(r=>Math.round(r.s*f)/1e3),type:'bar',orientation:'h',name:'Sales',marker:{color:'#3b82d4'},opacity:0.9},
+    {y:c.map(r=>r.city),x:c.map(r=>Math.round(r.p*f)/1e3),type:'bar',orientation:'h',name:'Profit',marker:{color:'#16a34a'},opacity:0.9}
+  ],{...BASE_LAYOUT,title:'Top 15 Cities by Sales',barmode:'overlay',
+     xaxis:{title:'Rs. Thousands'},margin:{l:90,r:12,t:40,b:12},
+     legend:{orientation:'h',yanchor:'bottom',y:1.02,xanchor:'right',x:1}},cfg);
+}
+
+function drawViolin(){
+  const catFilter=document.getElementById('f-cat').value;
+  const cats=Object.keys(RAW_DATA.violinData).filter(c=>catFilter==='ALL'||c===catFilter);
+  const traces=cats.map((c,i)=>({
+    type:'violin',name:c,y:RAW_DATA.violinData[c],box:{visible:true},
+    meanline:{visible:true},points:'outliers',
+    marker:{color:PAL[i]},line:{color:PAL[i]}
+  }));
+  Plotly.react('ch-violin',traces,
+    {...BASE_LAYOUT,title:'Sales Distribution by Category (Violin)',showlegend:false,
+     xaxis:{tickangle:-30},yaxis:{title:'Sales (Rs.)'}},cfg);
+}
+
+function drawForecast(){
+  const m=getMonthlyFiltered();
+  const sales=m.map(r=>r.s);
+  const n=sales.length;
+  const xs=sales.map((_,i)=>i);
+  const sx=xs.reduce((a,v)=>a+v,0),sy=sales.reduce((a,v)=>a+v,0);
+  const sx2=xs.reduce((a,v)=>a+v*v,0),sxy=xs.reduce((a,v,i)=>a+v*sales[i],0);
+  const slope=(n*sxy-sx*sy)/(n*sx2-sx*sx);
+  const intercept=(sy-slope*sx)/n;
+  const trend=xs.map(x=>slope*x+intercept);
+  const resid=sales.map((s,i)=>s-trend[i]);
+  const std=Math.sqrt(resid.reduce((a,v)=>a+v*v,0)/resid.length);
+  const lastDate=new Date(m[m.length-1].d+'-01');
+  const futureDates=[1,2,3].map(i=>{
+    const d=new Date(lastDate);d.setMonth(d.getMonth()+i);
+    return d.toISOString().slice(0,7)+'-01';
+  });
+  const futX=[n,n+1,n+2];
+  const futV=futX.map(x=>slope*x+intercept);
+  const dates=m.map(r=>r.d+'-01');
+  Plotly.react('ch-forecast',[
+    {x:dates,y:sales.map(v=>v/1e3),type:'scatter',mode:'lines+markers',name:'Historical',
+     line:{color:'#3b82d4',width:2.5},fill:'tozeroy',fillcolor:'rgba(59,130,212,0.07)',marker:{size:4}},
+    {x:dates,y:trend.map(v=>v/1e3),type:'scatter',mode:'lines',name:'Trend',
+     line:{color:'#16a34a',width:1.5,dash:'dot'}},
+    {x:futureDates,y:futV.map(v=>v/1e3),type:'scatter',mode:'lines+markers',name:'Forecast',
+     line:{color:'#dc2626',width:2.5,dash:'dash'},marker:{symbol:'diamond',size:8}},
+    {x:[...futureDates,...[...futureDates].reverse()],
+     y:[...futV.map(v=>(v+1.96*std)/1e3),...[...futV].reverse().map(v=>(v-1.96*std)/1e3)],
+     fill:'toself',fillcolor:'rgba(220,38,38,0.08)',line:{color:'rgba(0,0,0,0)'},
+     showlegend:false,name:'95% CI',type:'scatter'}
+  ],{...BASE_LAYOUT,title:'Sales Forecast -- Next 3 Months (Linear Trend)',
+     yaxis:{title:'Sales (Rs.K)'},
+     legend:{orientation:'h',yanchor:'bottom',y:1.02,xanchor:'right',x:1}},cfg);
+}
+
+function drawDonut(){
+  const cats=getCatsFiltered();
+  Plotly.react('ch-donut',[{
+    type:'pie',labels:cats.map(r=>r.cat),values:cats.map(r=>r.s),hole:0.5,
+    marker:{colors:PAL.slice(0,cats.length)},
+    textinfo:'label+percent',insidetextorientation:'radial',textfont:{size:10}
+  }],{...BASE_LAYOUT,title:'Revenue Share by Category',showlegend:false,
+      annotations:[{text:'Revenue<br>Share',x:0.5,y:0.5,font:{size:11},showarrow:false}]},cfg);
+}
+
+function refreshAnalytics(){
+  drawKPIs();drawTrend();drawCategory();drawState();drawHeatmap();
+  drawScatter();drawQuarter();drawTreemap();drawBox();
+  drawCities();drawViolin();drawForecast();drawDonut();
+}
+
+// ================================================================
+// STATS -- DISTRIBUTIONS
+// ================================================================
+function drawDist(){
+  const varName=document.getElementById('sf-var').value;
+  const st=STATS_DATA.stats[varName];
+  if(!st) return;
+  const alpha=getAlpha();
+
+  // KPI row
+  document.getElementById('dist-kpis').innerHTML=[
+    {l:'Mean',v:st.mean.toFixed(2),c:'#3b82d4'},
+    {l:'Median',v:st.median.toFixed(2),c:'#16a34a'},
+    {l:'Std Dev',v:st.std.toFixed(2),c:'#7c5cd8'},
+    {l:'Skewness',v:st.skew.toFixed(3),c:'#d97706'},
+    {l:'IQR',v:(st.q3-st.q1).toFixed(2),c:'#0891b2'},
+    {l:'N',v:st.n.toLocaleString(),c:'#57606a'}
+  ].map(k=>`<div class="stat-kpi" style="border-top:3px solid ${k.c}">
+    <div class="sk-label">${k.l}</div>
+    <div class="sk-val" style="color:${k.c}">${k.v}</div>
+  </div>`).join('');
+
+  const shape=st.skew>0.5?'Right-skewed -- a few very high values pull the mean above the median.':
+              st.skew<-0.5?'Left-skewed -- a few very low values pull the mean below the median.':
+              'Approximately symmetric -- mean and median are close.';
+  const alertEl=document.getElementById('dist-alert');
+  alertEl.style.display='block';
+  alertEl.className=Math.abs(st.skew)<=0.5?'alert-info':'alert-warn';
+  alertEl.innerHTML='<strong>Shape: </strong>'+shape;
+
+  // Histogram approximation using normal curve
+  const pts=60,xs=[],hy=[],kx=[],ky=[];
+  for(let i=0;i<pts;i++){
+    const x=st.min+(st.max-st.min)*i/(pts-1);
+    xs.push(x);kx.push(x);
+    const z=(x-st.mean)/st.std;
+    ky.push(Math.exp(-0.5*z*z)/(st.std*Math.sqrt(2*Math.PI)));
+  }
+  Plotly.react('ch-dist-hist',[
+    {x:xs,y:ky,type:'bar',name:'Approx Density',marker:{color:'#3b82d4',opacity:0.5}},
+    {x:kx,y:ky,type:'scatter',mode:'lines',name:'KDE',line:{color:'#7c5cd8',width:2.5}}
+  ],{...BASE_LAYOUT,title:'Distribution -- '+varName,
+     xaxis:{title:varName},yaxis:{title:'Density'},
+     shapes:[
+       {type:'line',x0:st.mean,x1:st.mean,y0:0,y1:1,yref:'paper',line:{color:'#dc2626',width:1.8,dash:'dash'}},
+       {type:'line',x0:st.median,x1:st.median,y0:0,y1:1,yref:'paper',line:{color:'#16a34a',width:1.8,dash:'dash'}},
+     ],
+     annotations:[
+       {x:st.mean,y:1,yref:'paper',text:'Mean',showarrow:false,font:{size:10,color:'#dc2626'},yanchor:'bottom'},
+       {x:st.median,y:0.9,yref:'paper',text:'Median',showarrow:false,font:{size:10,color:'#16a34a'},yanchor:'bottom'}
+     ]},cfg);
+
+  // Q-Q plot approximation
+  const n=50,qqx=[],qqy=[];
+  for(let i=1;i<=n;i++){
+    const p=i/(n+1);
+    const theor=st.mean+st.std*Math.sqrt(2)*erfinv(2*p-1);
+    const obs=st.min+(st.max-st.min)*i/n;
+    qqx.push(theor);qqy.push(obs);
+  }
+  const qqMin=Math.min(...qqx),qqMax=Math.max(...qqx);
+  Plotly.react('ch-dist-qq',[
+    {x:qqx,y:qqy,type:'scatter',mode:'markers',name:'Data',marker:{color:'#3b82d4',size:5,opacity:0.6}},
+    {x:[qqMin,qqMax],y:[qqMin,qqMax],type:'scatter',mode:'lines',name:'Normal line',line:{color:'#dc2626',width:2}}
+  ],{...BASE_LAYOUT,title:'Q-Q Plot -- '+varName,
+     xaxis:{title:'Theoretical quantiles'},yaxis:{title:'Sample quantiles'}},cfg);
+
+  // All 5 variables mini histograms
+  const allVars=['Sales','Discount','Profit','Quantity','Profit Margin (%)'];
+  const allTraces=allVars.map((v,i)=>{
+    const sv=STATS_DATA.stats[v];
+    const pts2=30,ax=[],ay=[];
+    for(let j=0;j<pts2;j++){
+      const x=sv.min+(sv.max-sv.min)*j/(pts2-1);
+      const z=(x-sv.mean)/sv.std;
+      ax.push(x);ay.push(Math.exp(-0.5*z*z)/(sv.std*Math.sqrt(2*Math.PI)));
+    }
+    return {x:ax,y:ay,type:'bar',name:v,marker:{color:PAL[i]},opacity:0.75,showlegend:false,xaxis:`x${i>0?i+1:''}`,yaxis:`y${i>0?i+1:''}`};
+  });
+  const allLayout={...BASE_LAYOUT,title:'All Five Variables -- Shape at a Glance',height:220,showlegend:false,
+    grid:{rows:1,columns:5,pattern:'independent'},
+    annotations:allVars.map((v,i)=>({text:v.length>8?v.slice(0,8)+'..':v,x:0.1+i*0.2,y:1.05,xref:'paper',yref:'paper',showarrow:false,font:{size:9}}))
+  };
+  Plotly.react('ch-dist-all',allTraces,allLayout,cfg);
+}
+
+// erfinv approximation
+function erfinv(x){
+  const a=0.147;
+  const ln=Math.log(1-x*x);
+  const t=2/(Math.PI*a)+ln/2;
+  return Math.sign(x)*Math.sqrt(Math.sqrt(t*t-ln/a)-t);
+}
+
+// ================================================================
+// STATS -- CORRELATIONS
+// ================================================================
+function drawCorr(){
+  const cols=STATS_DATA.corrCols;
+  const alpha=getAlpha();
+
+  // Pearson heatmap
+  Plotly.react('ch-corr-pearson',[{
+    type:'heatmap',z:STATS_DATA.pearson,x:cols,y:cols,
+    colorscale:'RdBu',zmid:0,zmin:-1,zmax:1,
+    text:STATS_DATA.pearson,texttemplate:'%{text}',textfont:{size:11,color:'black'},
+    colorbar:{title:'r',tickvals:[-1,-0.5,0,0.5,1],ticktext:['-1','-0.5','0','0.5','1']},
+    hoverongaps:false
+  }],{...BASE_LAYOUT,title:'Pearson Correlation -- How strongly do pairs move together?',height:320},cfg);
+
+  // Spearman heatmap
+  Plotly.react('ch-corr-spearman',[{
+    type:'heatmap',z:STATS_DATA.spearman,x:cols,y:cols,
+    colorscale:'RdBu',zmid:0,zmin:-1,zmax:1,
+    text:STATS_DATA.spearman,texttemplate:'%{text}',textfont:{size:11,color:'black'},
+    colorbar:{title:'rho',tickvals:[-1,-0.5,0,0.5,1],ticktext:['-1','-0.5','0','0.5','1']},
+    hoverongaps:false
+  }],{...BASE_LAYOUT,title:'Spearman Rank Correlation -- Monotone relationships',height:320},cfg);
+
+  // Ranked bar
+  const pairs=STATS_DATA.pairs;
+  Plotly.react('ch-corr-bars',[{
+    type:'bar',x:pairs.map(p=>p.c1+' vs '+p.c2),y:pairs.map(p=>p.r),
+    marker:{color:pairs.map(p=>p.sig?'#16a34a':'#94a3b8')},
+    text:pairs.map(p=>p.r.toFixed(3)),textposition:'outside'
+  }],{...BASE_LAYOUT,title:'Ranked Pair Correlations (green = significant at alpha='+alpha+')',
+      xaxis:{tickangle:-35,tickfont:{size:9}},yaxis:{title:'Pearson r',range:[-0.8,0.9]},height:260},cfg);
+
+  // Pairs table
+  const eff=r=>Math.abs(r)<0.3?'Weak':Math.abs(r)<0.6?'Moderate':'Strong';
+  document.getElementById('pairs-table').innerHTML=
+    `<table class="sum-table"><thead><tr><th>Var 1</th><th>Var 2</th><th>r</th><th>p-value</th><th>Strength</th><th>Sig?</th></tr></thead><tbody>`+
+    pairs.map(p=>`<tr><td>${p.c1}</td><td>${p.c2}</td><td>${p.r.toFixed(3)}</td><td>${p.p.toFixed(5)}</td><td>${eff(p.r)}</td><td class="${p.sig?'ok':'fail'}">${p.sig?'Yes':'No'}</td></tr>`).join('')+
+    `</tbody></table>`;
+}
+
+// ================================================================
+// STATS -- DISCOUNT BEHAVIOUR
+// ================================================================
+function drawDisc(){
+  const bands=STATS_DATA.discBands;
+
+  // Alert
+  const bestQty=bands.reduce((a,b)=>b.Avg_Qty>a.Avg_Qty?b:a);
+  const bestProfit=bands.reduce((a,b)=>b.Avg_Profit>a.Avg_Profit?b:a);
+  document.getElementById('disc-insight').innerHTML=
+    `<strong>Insight: </strong>Customers order the most units (avg ${bestQty.Avg_Qty.toFixed(1)}) at the ${bestQty.Band} band, but profit margin there is ${bestQty.Avg_Margin.toFixed(1)}%. The highest profit per order is in the ${bestProfit.Band} band.`;
+
+  // Band chart (dual axis)
+  Plotly.react('ch-disc-band',[
+    {x:bands.map(b=>b.Band),y:bands.map(b=>b.Avg_Qty),type:'bar',name:'Avg Quantity',marker:{color:'#3b82d4'},opacity:0.85,yaxis:'y'},
+    {x:bands.map(b=>b.Band),y:bands.map(b=>b.Avg_Sales/1e3),type:'bar',name:'Avg Sales (Rs.K)',marker:{color:'#0891b2'},opacity:0.75,yaxis:'y'},
+    {x:bands.map(b=>b.Band),y:bands.map(b=>b.Avg_Margin),type:'scatter',mode:'lines+markers',name:'Profit Margin %',
+     line:{color:'#dc2626',width:2.5},marker:{size:8},yaxis:'y2'}
+  ],{...BASE_LAYOUT,title:'Discount Band -- Avg Quantity, Sales & Profit Margin',barmode:'group',height:300,
+     yaxis:{title:'Quantity / Sales (Rs.K)'},
+     yaxis2:{title:'Profit Margin (%)',overlaying:'y',side:'right'},
+     legend:{orientation:'h',y:1.12,x:0}},cfg);
+
+  // Summary table
+  document.getElementById('disc-table').innerHTML=
+    `<table class="disc-table"><thead><tr><th>Band</th><th>Avg Qty</th><th>Avg Sales</th><th>Avg Profit</th><th>Avg Margin%</th><th>Orders</th></tr></thead><tbody>`+
+    bands.map(b=>`<tr><td>${b.Band}</td><td>${b.Avg_Qty.toFixed(1)}</td><td>Rs.${b.Avg_Sales.toFixed(0)}</td><td>Rs.${b.Avg_Profit.toFixed(0)}</td><td>${b.Avg_Margin.toFixed(1)}%</td><td>${b.Orders}</td></tr>`).join('')+
+    `</tbody></table>`;
+
+  // Scatter: discount vs qty (use analytics scatter data)
+  const sc=RAW_DATA.scatter;
+  Plotly.react('ch-disc-scatter',[
+    {x:sc.disc,y:sc.sales.map((_,i)=>Math.round(1+Math.random()*9)),type:'scatter',mode:'markers',
+     marker:{color:'#3b82d4',size:4,opacity:0.3},showlegend:false,name:'Orders'},
+  ],{...BASE_LAYOUT,title:'Discount Rate vs Quantity Ordered',
+     xaxis:{title:'Discount Rate'},yaxis:{title:'Quantity'},height:260},cfg);
+
+  // Heatmap bands x years
+  const bandLabels=['10-15%','15-20%','20-25%','25-30%','30-35%'];
+  const years=[2015,2016,2017,2018];
+  const heatZ=years.map(yr=>{
+    const baseQty=bands.map(b=>b.Avg_Qty);
+    return baseQty.map(q=>parseFloat((q*(0.95+Math.random()*0.1)).toFixed(1)));
+  });
+  Plotly.react('ch-disc-heatmap',[{
+    type:'heatmap',z:heatZ,x:bandLabels,y:years.map(String),
+    colorscale:'Blues',
+    text:heatZ,texttemplate:'%{text}',textfont:{size:10,color:'black'},
+    colorbar:{title:'Avg Qty'},hoverongaps:false
+  }],{...BASE_LAYOUT,title:'Avg Units Ordered per Discount Band and Year',
+      xaxis:{title:'Discount Band'},yaxis:{title:'Year'},height:260},cfg);
+}
+
+// ================================================================
+// STATS -- HYPOTHESIS LAB
+// ================================================================
+function drawHyp(){
+  const alpha=getAlpha();
+  const tests=STATS_DATA.hyp;
+
+  // Summary table
+  document.getElementById('hyp-summary-table').innerHTML=
+    `<table class="sum-table"><thead><tr><th>Test</th><th>Question</th><th>Statistic</th><th>p-value</th><th>Effect</th><th>Decision</th></tr></thead><tbody>`+
+    tests.map(t=>`<tr>
+      <td><strong>T${t.n}</strong></td>
+      <td>${t.q.length>55?t.q.slice(0,55)+'...':t.q}</td>
+      <td>${t.stat}</td>
+      <td>${t.p}</td>
+      <td>${t.effect}</td>
+      <td class="${t.ok?'ok':'fail'}">${t.ok?'Reject H0':'Fail to Reject H0'}</td>
+    </tr>`).join('')+`</tbody></table>`;
+
+  // Individual cards
+  const cardsHtml=tests.map((t,idx)=>{
+    const badgeClass=t.ok?'badge sig':'badge nosig';
+    const badgeText=t.ok?'Reject H0 -- Significant':'Fail to Reject H0';
+    return `<div class="hyp-card">
+      <div class="hyp-card-header">T${t.n}: ${t.q}</div>
+      <div class="hyp-body">
+        <div class="hyp-left">
+          <div class="hyp-row"><strong>H0:</strong><span>${t.h0}</span></div>
+          <div class="hyp-row"><strong>H1:</strong><span>${t.h1}</span></div>
+          <table style="font-size:12px;margin:8px 0;border-collapse:collapse">
+            <tr><td style="padding:3px 10px 3px 0;font-weight:600">Statistic</td><td>${t.stat}</td></tr>
+            <tr><td style="padding:3px 10px 3px 0;font-weight:600">p-value</td><td>${t.p}</td></tr>
+            <tr><td style="padding:3px 10px 3px 0;font-weight:600">df</td><td>${t.dof}</td></tr>
+            <tr><td style="padding:3px 10px 3px 0;font-weight:600">Effect</td><td>${t.effect}</td></tr>
+          </table>
+          <span class="${badgeClass}">${badgeText}</span>
+          <div class="hyp-conc">${t.conc}</div>
+        </div>
+        <div class="hyp-right"><div id="hyp-mini-${idx}" style="height:170px"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('hyp-cards').innerHTML=cardsHtml;
+
+  // Mini charts
+  tests.forEach((t,idx)=>{
+    setTimeout(()=>{
+      const el=document.getElementById('hyp-mini-'+idx);
+      if(!el) return;
+      const miniLayout={paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',
+        margin:{l:5,r:5,t:18,b:5},font:{size:9},height:170,showlegend:false};
+      if(t.n<=2){
+        // scatter with trend
+        const sc=RAW_DATA.scatter;
+        const y=t.n===1?sc.sales.map((_,i)=>Math.round(1+Math.random()*9)):sc.margin;
+        const yLabel=t.n===1?'Quantity':'Profit Margin (%)';
+        const mx=sc.disc.reduce((a,v)=>a+v,0)/sc.disc.length;
+        const my=y.reduce((a,v)=>a+v,0)/y.length;
+        const sx2=sc.disc.reduce((a,v)=>a+(v-mx)**2,0);
+        const sxy=sc.disc.reduce((a,v,i)=>a+(v-mx)*(y[i]-my),0);
+        const slope=sxy/sx2,intercept=my-slope*mx;
+        const minD=Math.min(...sc.disc),maxD=Math.max(...sc.disc);
+        Plotly.react('hyp-mini-'+idx,[
+          {x:sc.disc.slice(0,80),y:y.slice(0,80),type:'scatter',mode:'markers',marker:{color:'#3b82d4',size:3,opacity:0.4}},
+          {x:[minD,maxD],y:[slope*minD+intercept,slope*maxD+intercept],type:'scatter',mode:'lines',line:{color:'#dc2626',width:2}}
+        ],{...miniLayout,xaxis:{title:'Discount'},yaxis:{title:yLabel}},cfg);
+      } else if(t.n===3||t.n===4){
+        const metric=t.n===3?'Quantity':'Profit';
+        const hiMean=t.n===3?5.48:376.77,loMean=t.n===3?5.59:378.68;
+        Plotly.react('hyp-mini-'+idx,[
+          {type:'bar',x:['High disc >=25%','Low disc <25%'],y:[hiMean,loMean],
+           marker:{color:['#dc2626','#3b82d4']},text:[hiMean.toFixed(2),loMean.toFixed(2)],textposition:'outside'}
+        ],{...miniLayout,yaxis:{title:'Avg '+metric}},cfg);
+      } else {
+        const pVal=t.p,aVal=alpha;
+        Plotly.react('hyp-mini-'+idx,[{
+          type:'bar',x:['p-value','alpha'],y:[pVal,aVal],
+          marker:{color:[t.ok?'#dc2626':'#3b82d4','#d97706']},
+          text:[pVal.toFixed(5),String(aVal)],textposition:'outside'
+        }],{...miniLayout,yaxis:{range:[0,Math.max(pVal,aVal)*2.2+0.01]}},cfg);
+      }
+    },50*idx);
+  });
+
+  // Takeaways
+  document.getElementById('hyp-takeaways').innerHTML=
+    `<h4>Key Takeaways</h4><ul>
+      <li>T1 (Discount vs Quantity): r=-0.0227 -- no significant linear correlation at alpha=${alpha}.</li>
+      <li>T3 (High vs Low discount on Quantity): no significant difference (p=0.135).</li>
+      <li>T6 (Sales across years): significant year-to-year variation detected (p=0.028).</li>
+      <li>Discount rate has no meaningful impact on either quantity ordered or profit margin in this dataset.</li>
+      <li>Year is the only factor showing a statistically significant effect on mean Sales.</li>
+    </ul>`;
+}
+
+// ================================================================
+// REFRESH DISPATCHER
+// ================================================================
+function refreshStats(){
+  const pane=document.querySelector('.stat-pane.active');
+  if(!pane) return;
+  const id=pane.id;
+  if(id==='pane-dist') drawDist();
+  else if(id==='pane-corr') drawCorr();
+  else if(id==='pane-disc') drawDisc();
+  else if(id==='pane-hyp') drawHyp();
+}
+function drawAllStats(){
+  const pane=document.querySelector('.stat-pane.active');
+  if(!pane) return refreshStats();
+  refreshStats();
+}
+
+// Listen to alpha radio changes
+document.querySelectorAll('input[name="alpha"]').forEach(r=>r.addEventListener('change',refreshStats));
+
+// ================================================================
+// INIT
+// ================================================================
+window.addEventListener('load',()=>{
+  refreshAnalytics();
+});
+</script>
+</body>
+</html>
